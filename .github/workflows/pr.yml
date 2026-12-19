@@ -27,3 +27,21 @@ jobs:
           strip: true
         env:
           CROSS_CONTAINER_OPTS: "-v /var/run/docker.sock:/var/run/docker.sock"
+
+  automerge:
+    needs:
+      - build_and_test
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
+    steps:
+      - name: Merge Dependabot pull request
+        uses: fastify/github-action-merge-dependabot@v3
+        with:
+          github-token: ${{ secrets.AUTO_MERGE_TOKEN }}
+          target: minor
+          merge-method: merge
